@@ -72,6 +72,13 @@ function findKeywordMatch(
   return null;
 }
 
+// Keep the existing UTF-16 length budget without returning half of a character.
+function sliceSpeech(text: string, start: number, end: number): string {
+  if (/[\uDC00-\uDFFF]/.test(text.charAt(start))) start++;
+  if (/[\uD800-\uDBFF]/.test(text.charAt(end - 1))) end--;
+  return text.slice(start, end);
+}
+
 /**
  * Extract a compact ~220-char excerpt centered around the first matching keyword
  * (or the start of the speech if no keyword is given or matched).
@@ -87,7 +94,7 @@ export function extractExcerpt(speech: string, query?: string, maxLength = 220):
   const match = findKeywordMatch(collapsed, keywords);
 
   if (!match) {
-    return `${collapsed.slice(0, cap).trimEnd()}…`;
+    return `${sliceSpeech(collapsed, 0, cap).trimEnd()}…`;
   }
 
   const lead = Math.max(0, Math.floor((cap - match.length) * 0.35));
@@ -97,7 +104,7 @@ export function extractExcerpt(speech: string, query?: string, maxLength = 220):
     start = Math.max(0, end - cap);
   }
 
-  const slice = collapsed.slice(start, end).trim();
+  const slice = sliceSpeech(collapsed, start, end).trim();
   const prefix = start > 0 ? "…" : "";
   const suffix = end < collapsed.length ? "…" : "";
   return `${prefix}${slice}${suffix}`;
@@ -116,7 +123,7 @@ export function truncateSpeech(
   if (originalLength <= cap) {
     return { text: normalized, truncated: false, originalLength };
   }
-  const sliced = normalized.slice(0, cap).trimEnd();
+  const sliced = sliceSpeech(normalized, 0, cap).trimEnd();
   return {
     text: `${sliced}\n…`,
     truncated: true,
