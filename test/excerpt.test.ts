@@ -71,3 +71,22 @@ describe("excerpt utilities", () => {
     expect(uncapped.text).toBe("短い発言");
   });
 });
+
+describe("supplementary characters at speech boundaries", () => {
+  it("does not split a kanji at the end of a leading excerpt or capped speech", () => {
+    const head = "あ".repeat(199);
+    const speech = head + "𠮷野";
+    expect(extractExcerpt(speech, undefined, 200)).toBe(head + "…");
+    expect(truncateSpeech(speech, 200)).toEqual({
+      text: head + "\n…",
+      truncated: true,
+      originalLength: speech.length,
+    });
+  });
+
+  it("keeps a keyword excerpt well-formed when both boundaries split a pair", () => {
+    const speech = "あ".repeat(10) + "𠮷" + "い".repeat(12) + "答弁" + "う".repeat(24) + "𠮷野";
+    const excerpt = extractExcerpt(speech, "答弁", 40);
+    expect(excerpt).toBe("…" + "い".repeat(12) + "答弁" + "う".repeat(24) + "…");
+  });
+});
