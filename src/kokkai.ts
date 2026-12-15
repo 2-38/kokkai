@@ -213,6 +213,9 @@ function buildFilterParams(params: {
   const meeting = params.meeting?.trim();
   const from = validateDate(params.from, "from");
   const until = validateDate(params.until, "until");
+  if (from && until && from > until) {
+    throw new KokkaiApiError(400, "The from date must not be later than the until date.");
+  }
   const sessionFrom = validatePositiveInt(params.sessionFrom, "sessionFrom");
   const sessionTo = validatePositiveInt(params.sessionTo, "sessionTo");
   const issueId = params.issueId?.trim();

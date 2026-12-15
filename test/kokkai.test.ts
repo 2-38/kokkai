@@ -210,3 +210,16 @@ describe("kokkai upstream client", () => {
     expect(res.meetings[0]!.speakers).toEqual(["山中委員", "小泉進次郎"]);
   });
 });
+
+it("rejects reversed speech search dates before contacting the archive", async () => {
+  let requests = 0;
+  const fetchFn = createMockFetch(() => {
+    requests++;
+    return jsonResponse(SAMPLE_SPEECH_SEARCH_RESPONSE);
+  });
+  await expect(searchSpeeches(
+    { from: "2026-04-02", until: "2026-04-01" },
+    { fetchFn, bypassCache: true },
+  )).rejects.toMatchObject({ status: 400 });
+  expect(requests).toBe(0);
+});
