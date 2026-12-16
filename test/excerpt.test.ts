@@ -90,3 +90,8 @@ describe("supplementary characters at speech boundaries", () => {
     expect(excerpt).toBe("…" + "い".repeat(12) + "答弁" + "う".repeat(24) + "…");
   });
 });
+
+it("maps a match back to the speech after expanding compatibility symbols", () => {
+  const speech = "㍿".repeat(80) + "議決事項" + "あ".repeat(200);
+  expect(extractExcerpt(speech, "議決事項", 60)).toContain("議決事項");
+});
