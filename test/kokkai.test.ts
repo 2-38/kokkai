@@ -223,3 +223,28 @@ it("rejects reversed speech search dates before contacting the archive", async (
   )).rejects.toMatchObject({ status: 400 });
   expect(requests).toBe(0);
 });
+
+it("rejects impossible calendar dates and inverted session ranges locally", async () => {
+  let requests = 0;
+  const fetchFn = createMockFetch(() => {
+    requests++;
+    return jsonResponse(SAMPLE_SPEECH_SEARCH_RESPONSE);
+  });
+
+  await expect(
+    searchSpeeches({ from: "2026-02-30" }, { fetchFn, bypassCache: true }),
+  ).rejects.toMatchObject({ status: 400 });
+  await expect(
+    searchSpeeches({ until: "2026-04-31" }, { fetchFn, bypassCache: true }),
+  ).rejects.toMatchObject({ status: 400 });
+  await expect(
+    searchSpeeches({ sessionFrom: 215, sessionTo: 210 }, { fetchFn, bypassCache: true }),
+  ).rejects.toMatchObject({ status: 400 });
+  expect(requests).toBe(0);
+
+  // Valid Gregorian leap day is accepted
+  await expect(
+    searchSpeeches({ from: "2024-02-29", until: "2024-02-29" }, { fetchFn, bypassCache: true }),
+  ).resolves.toBeDefined();
+  expect(requests).toBe(1);
+});
