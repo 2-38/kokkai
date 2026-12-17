@@ -80,8 +80,18 @@ function validateDate(value: string | undefined, field: string): string | undefi
   if (!value) return undefined;
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  if (!DATE_RE.test(trimmed)) {
+  const match = DATE_RE.exec(trimmed);
+  if (!match) {
     throw new KokkaiApiError(400, `Invalid ${field} date "${value}". Expected YYYY-MM-DD.`);
+  }
+  const [year, month, day] = trimmed.split("-").map(Number);
+  const isLeap = year! % 4 === 0 && (year! % 100 !== 0 || year! % 400 === 0);
+  const daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month! < 1 || month! > 12 || day! < 1 || day! > (daysInMonth[month! - 1] ?? 0)) {
+    throw new KokkaiApiError(
+      400,
+      `Invalid ${field} date "${value}". Expected a valid calendar date (YYYY-MM-DD).`,
+    );
   }
   return trimmed;
 }
@@ -218,6 +228,9 @@ function buildFilterParams(params: {
   }
   const sessionFrom = validatePositiveInt(params.sessionFrom, "sessionFrom");
   const sessionTo = validatePositiveInt(params.sessionTo, "sessionTo");
+  if (sessionFrom !== undefined && sessionTo !== undefined && sessionFrom > sessionTo) {
+    throw new KokkaiApiError(400, "sessionFrom must not be greater than sessionTo.");
+  }
   const issueId = params.issueId?.trim();
 
   if (query) sp.set("any", query);
