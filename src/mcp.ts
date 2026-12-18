@@ -275,6 +275,9 @@ export async function handleJsonRpcMessage(
   msg: JsonRpcRequest,
   options?: KokkaiClientOptions,
 ): Promise<JsonRpcResponse | null> {
+  if (msg?.id != null && typeof msg.id !== "string" && typeof msg.id !== "number") {
+    return fail(null, -32600, "Invalid Request: invalid id");
+  }
   if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return fail(msg?.id ?? null, -32600, "Invalid Request");
   }
