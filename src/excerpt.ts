@@ -49,11 +49,16 @@ function findKeywordMatch(
 
   let folded = "";
   const indexMap: number[] = [];
+  const endMap: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    const norm = text[i]!.normalize("NFKC").toLowerCase();
+    const start = i;
+    // A following kana voicing mark composes with the base character under NFKC.
+    if (/[\uFF9E\uFF9F\u3099\u309A]/u.test(text.charAt(i + 1))) i++;
+    const norm = text.slice(start, i + 1).normalize("NFKC").toLowerCase();
     for (let j = 0; j < norm.length; j++) {
       folded += norm[j]!;
-      indexMap.push(i);
+      indexMap.push(start);
+      endMap.push(i + 1);
     }
   }
 
@@ -64,7 +69,7 @@ function findKeywordMatch(
     if (pos !== -1) {
       const origStart = indexMap[pos] ?? 0;
       const lastFoldedIdx = Math.min(pos + foldedKw.length - 1, indexMap.length - 1);
-      const origEnd = (indexMap[lastFoldedIdx] ?? origStart) + 1;
+      const origEnd = endMap[lastFoldedIdx] ?? origStart + 1;
       return { start: origStart, length: Math.max(1, origEnd - origStart) };
     }
   }
