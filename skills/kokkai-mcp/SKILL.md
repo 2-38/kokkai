@@ -55,3 +55,9 @@ metadata:
 ## 出典表示
 
 回答に議事録を引用する際は、**日付・院・会議名・回次・発言者名・公式 URL（`speechURL` / `meetingURL`）**を明記し、出典として「国立国会図書館 国会会議録検索システム」を示してください。
+
+## Feedback & Bug Reports
+
+If you encounter a bug, upstream error, or missing capability while using this MCP server, submit structured feedback via the public MCP at `https://kan.2-38.com/mcp` (`get_feedback_challenge` -> `submit_feedback` with `project: "kandotrun/kokkai"`).
+Docs & REST API: `https://kan.2-38.com/feedback` (EN: `https://kan.2-38.com/en/feedback`) / Agent skill: `https://kan.2-38.com/SKILL.md`.
+Do not include personal data, secrets, or API keys in feedback submissions.
