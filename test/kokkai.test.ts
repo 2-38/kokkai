@@ -248,3 +248,32 @@ it("rejects impossible calendar dates and inverted session ranges locally", asyn
   ).resolves.toBeDefined();
   expect(requests).toBe(1);
 });
+
+it("formats empty meeting slices as 0–0 instead of inverted or out-of-range offsets", async () => {
+  const fetchFn = createMockFetch(() => jsonResponse(SAMPLE_MEETING_RESPONSE));
+  const outOfRange = await getMeeting(
+    SAMPLE_ISSUE_ID,
+    { mode: "toc", offset: 10, limit: 30 },
+    { fetchFn, bypassCache: true },
+  );
+  expect(outOfRange.returned).toBe(0);
+  const outOfRangeMd = formatMeetingDetailMarkdown(outOfRange);
+  expect(outOfRangeMd).toContain("全5発言（0–0表示 / mode=toc）");
+  expect(outOfRangeMd).toContain("指定範囲の発言はありません。");
+
+  const emptyMeetingMd = formatMeetingDetailMarkdown({
+    ...outOfRange,
+    totalSpeeches: 0,
+    offset: 10,
+    returned: 0,
+    items: [],
+  });
+  expect(emptyMeetingMd).toContain("全0発言（0–0表示 / mode=toc）");
+
+  const midPage = await getMeeting(
+    SAMPLE_ISSUE_ID,
+    { mode: "toc", offset: 1, limit: 2 },
+    { fetchFn, bypassCache: true },
+  );
+  expect(formatMeetingDetailMarkdown(midPage)).toContain("全5発言（2–3表示 / mode=toc）");
+});
