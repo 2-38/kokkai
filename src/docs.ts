@@ -272,7 +272,8 @@ curl "https://kokkai.2-38.com/v1/meetings/122213950X00520261119.md?mode=toc&amp;
 
     <footer>
       <p>出典: 本サービスは国立国会図書館「<a href="https://kokkai.ndl.go.jp/">国会会議録検索システム 検索用API</a>」を利用しています。非公式のコミュニティ提供ラッパーです。</p>
-    </footer>
+        <p>Feedback / 要望・不具合報告: <a href="https://kan.2-38.com/feedback" target="_blank" rel="noopener noreferrer">kan.2-38.com/feedback</a>（AI エージェントは <a href="https://kan.2-38.com/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md</a> / <code>https://kan.2-38.com/mcp</code>）</p>
+  </footer>
   </main>
   <script>
     document.getElementById("copy-prompt-btn")?.addEventListener("click", async function () {

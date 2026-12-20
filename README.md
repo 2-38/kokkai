@@ -116,6 +116,14 @@ npm run dev
 - [hourei.2-38.com](https://hourei.2-38.com/) — 日本の法令（e-Gov 法令 API v2）API ＆ MCP
 - [hanrei.2-38.com](https://hanrei.2-38.com/) — 日本の裁判例 API ＆ MCP
 
+## Feedback / 要望・不具合報告
+
+不具合報告や機能要望は、人間・AI エージェントのどちらからでも統一窓口へ送れます（個人情報や API キーなどの秘密情報は含めないでください）。
+
+- 仕様・Web 案内: https://kan.2-38.com/feedback
+- AI エージェント向けスキル: https://kan.2-38.com/SKILL.md
+- 公開 MCP: `https://kan.2-38.com/mcp`（`get_feedback_challenge` → `submit_feedback`、`project: "kandotrun/kokkai"`）
+
 ## 出典・ライセンス
 
 本サービスは国立国会図書館「[国会会議録検索システム 検索用API](https://kokkai.ndl.go.jp/api.html)」を利用する非公式ラッパーです。コードは MIT License で公開しています。

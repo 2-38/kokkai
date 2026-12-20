@@ -178,6 +178,12 @@ export function createApp(appOptions?: AppOptions) {
           },
         ],
         repository: REPOSITORY_URL,
+        feedback: {
+          url: "https://kan.2-38.com/feedback",
+          skillUrl: "https://kan.2-38.com/SKILL.md",
+          mcpEndpoint: "https://kan.2-38.com/mcp",
+          project: "kandotrun/kokkai",
+        },
         tools: MCP_TOOL_NAMES,
       },
       200,
