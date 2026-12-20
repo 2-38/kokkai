@@ -116,8 +116,9 @@ export function formatMeetingSearchMarkdown(result: MeetingSearchResult): string
 }
 
 export function formatMeetingDetailMarkdown(detail: MeetingDetailResult): string {
-  const startIdx = detail.totalSpeeches === 0 ? 0 : detail.offset + 1;
-  const endIdx = detail.offset + detail.returned;
+  const isEmpty = detail.returned <= 0 || detail.items.length === 0;
+  const startIdx = isEmpty ? 0 : detail.offset + 1;
+  const endIdx = isEmpty ? 0 : detail.offset + detail.returned;
   const lines: string[] = [
     `# ${detail.date} ${detail.nameOfHouse} ${detail.nameOfMeeting} ${detail.issue}（第${detail.session}回）`,
     `- issueID: \`${detail.issueID}\` | 全${detail.totalSpeeches}発言（${startIdx}–${endIdx}表示 / mode=${detail.mode}）`,
