@@ -37,6 +37,8 @@ export function extractKeywords(query?: string): string[] {
   return tokens;
 }
 
+const COMBINING_OR_VOICING_RE = /^[\uFF9E\uFF9F\p{Mn}]$/u;
+
 /**
  * Find the earliest match in `text` for the first matching keyword using NFKC + case-insensitive matching.
  * Returns the original index and matched length in `text`, or null if no keyword matches.
@@ -52,8 +54,14 @@ function findKeywordMatch(
   const endMap: number[] = [];
   for (let i = 0; i < text.length; i++) {
     const start = i;
-    // A following kana voicing mark composes with the base character under NFKC.
-    if (/[\uFF9E\uFF9F\u3099\u309A]/u.test(text.charAt(i + 1))) i++;
+    const cp = text.codePointAt(i)!;
+    if (cp > 0xffff) i++;
+    // Trailing combining marks and half-width kana voicing marks compose with the base under NFKC.
+    while (i + 1 < text.length) {
+      const nextCp = text.codePointAt(i + 1)!;
+      if (!COMBINING_OR_VOICING_RE.test(String.fromCodePoint(nextCp))) break;
+      i += nextCp > 0xffff ? 2 : 1;
+    }
     const norm = text.slice(start, i + 1).normalize("NFKC").toLowerCase();
     for (let j = 0; j < norm.length; j++) {
       folded += norm[j]!;
