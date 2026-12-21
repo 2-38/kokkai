@@ -95,3 +95,17 @@ it("maps a match back to the speech after expanding compatibility symbols", () =
   const speech = "㍿".repeat(80) + "議決事項" + "あ".repeat(200);
   expect(extractExcerpt(speech, "議決事項", 60)).toContain("議決事項");
 });
+
+it("centers excerpts on supplementary compatibility characters and NFD combining-mark sequences", () => {
+  const mathSpeech = "前".repeat(80) + "𝐀𝐈規制法案" + "後".repeat(80);
+  expect(extractExcerpt(mathSpeech, "AI", 40)).toContain("𝐀𝐈規制法案");
+
+  const enclosedSpeech = "前".repeat(80) + "🈐続の簡素化" + "後".repeat(80);
+  expect(extractExcerpt(enclosedSpeech, "手続", 40)).toContain("🈐続の簡素化");
+
+  const nfdSpeech = "前".repeat(80) + "cafe\u0301事業の支援" + "後".repeat(80);
+  expect(extractExcerpt(nfdSpeech, "café", 40)).toContain("cafe\u0301事業の支援");
+
+  const multiMarkSpeech = "前".repeat(80) + "a\u0300\u0323会議" + "後".repeat(80);
+  expect(extractExcerpt(multiMarkSpeech, "ạ\u0300会議", 40)).toContain("a\u0300\u0323会議");
+});
