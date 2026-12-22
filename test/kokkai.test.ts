@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getMeeting,
   getSpeech,
@@ -38,6 +38,15 @@ describe("normalizeHouse", () => {
 
   it("throws 400 on unrecognized house", () => {
     expect(() => normalizeHouse("senate")).toThrow(KokkaiApiError);
+  });
+
+  it("rejects Object.prototype keys and accepts full-width, spaced, and hyphenated house aliases", () => {
+    for (const protoKey of ["constructor", "toString", "valueOf", "__proto__"]) {
+      expect(() => normalizeHouse(protoKey), `key=${protoKey}`).toThrow(KokkaiApiError);
+    }
+    expect(normalizeHouse("ＬＯＷＥＲ")).toBe("衆議院");
+    expect(normalizeHouse("House of Representatives")).toBe("衆議院");
+    expect(normalizeHouse("house-of-councillors")).toBe("参議院");
   });
 });
 
@@ -276,4 +285,31 @@ it("formats empty meeting slices as 0–0 instead of inverted or out-of-range of
     { fetchFn, bypassCache: true },
   );
   expect(formatMeetingDetailMarkdown(midPage)).toContain("全5発言（2–3表示 / mode=toc）");
+});
+
+describe("upstream non-object JSON validation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("rejects null, array, and primitive upstream JSON with 502 without caching", async () => {
+    const putMock = vi.fn(async () => undefined);
+    const matchMock = vi.fn(async () => undefined);
+    vi.stubGlobal("caches", { default: { match: matchMock, put: putMock } });
+
+    for (const payload of ["null", "[]", '"error"']) {
+      const fetchFn = createMockFetch(
+        () =>
+          new Response(payload, {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+      );
+      await expect(
+        searchSpeeches({ query: "AI" }, { fetchFn }),
+      ).rejects.toMatchObject({ name: "KokkaiApiError", status: 502 });
+    }
+
+    expect(putMock).not.toHaveBeenCalled();
+  });
 });

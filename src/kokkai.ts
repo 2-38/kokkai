@@ -42,31 +42,33 @@ export interface KokkaiClientOptions {
   bypassCache?: boolean;
 }
 
-const HOUSE_MAP: Record<string, HouseName> = {
-  "衆議院": "衆議院",
-  "衆院": "衆議院",
-  lower: "衆議院",
-  representatives: "衆議院",
-  house_of_representatives: "衆議院",
-  shugiin: "衆議院",
-  "参議院": "参議院",
-  "参院": "参議院",
-  upper: "参議院",
-  councillors: "参議院",
-  house_of_councillors: "参議院",
-  sangiin: "参議院",
-  "両院": "両院",
-  both: "両院",
-  joint: "両院",
-  "両院協議会": "両院協議会",
-  conference: "両院協議会",
-};
+const HOUSE_MAP = new Map<string, HouseName>([
+  ["衆議院", "衆議院"],
+  ["衆院", "衆議院"],
+  ["lower", "衆議院"],
+  ["representatives", "衆議院"],
+  ["house_of_representatives", "衆議院"],
+  ["shugiin", "衆議院"],
+  ["参議院", "参議院"],
+  ["参院", "参議院"],
+  ["upper", "参議院"],
+  ["councillors", "参議院"],
+  ["house_of_councillors", "参議院"],
+  ["sangiin", "参議院"],
+  ["両院", "両院"],
+  ["both", "両院"],
+  ["joint", "両院"],
+  ["両院協議会", "両院協議会"],
+  ["conference", "両院協議会"],
+]);
 
 export function normalizeHouse(input?: string | null): HouseName | undefined {
   if (input == null) return undefined;
-  const trimmed = input.trim();
+  const trimmed = input.normalize("NFKC").trim();
   if (!trimmed) return undefined;
-  const mapped = HOUSE_MAP[trimmed] ?? HOUSE_MAP[trimmed.toLowerCase()];
+  const lower = trimmed.toLowerCase();
+  const underscored = lower.replace(/[\s-]+/g, "_");
+  const mapped = HOUSE_MAP.get(trimmed) ?? HOUSE_MAP.get(lower) ?? HOUSE_MAP.get(underscored);
   if (!mapped) {
     throw new KokkaiApiError(
       400,
@@ -136,7 +138,10 @@ async function fetchUpstreamJson<T extends { message?: string; details?: string[
     try {
       const cached = await cache.match(cacheKey);
       if (cached) {
-        return (await cached.json()) as T;
+        const cachedData: unknown = await cached.json();
+        if (cachedData !== null && typeof cachedData === "object" && !Array.isArray(cachedData)) {
+          return cachedData as T;
+        }
       }
     } catch {
       // Ignore cache read failures and fall through to upstream fetch.
@@ -158,15 +163,22 @@ async function fetchUpstreamJson<T extends { message?: string; details?: string[
   }
 
   const bodyText = await res.text();
-  let data: T;
+  let parsed: unknown;
   try {
-    data = JSON.parse(bodyText) as T;
+    parsed = JSON.parse(bodyText);
   } catch {
     throw new KokkaiApiError(
       502,
       `Upstream NDL Kokkai API returned non-JSON response (HTTP ${res.status}).`,
     );
   }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new KokkaiApiError(
+      502,
+      `Upstream NDL Kokkai API returned invalid JSON object (HTTP ${res.status}).`,
+    );
+  }
+  const data = parsed as T;
 
   if (!res.ok) {
     if (res.status === 400 && isZeroRecordMessage(data.message)) {
