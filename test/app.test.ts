@@ -177,4 +177,23 @@ describe("REST API & discovery routes", () => {
     const badMode = await app.request(`/v1/meetings/${SAMPLE_ISSUE_ID}?mode=invalid`);
     expect(badMode.status).toBe(400);
   });
+
+  it("rejects non-integer numeric query parameters (floats, hex, scientific notation) with HTTP 400", async () => {
+    const app = buildTestApp();
+    const badUrls = [
+      "/v1/speeches?q=AI&limit=1.5",
+      "/v1/speeches?q=AI&start=2.5",
+      "/v1/speeches?q=AI&sessionFrom=215.9",
+      "/v1/speeches?q=AI&limit=0x10",
+      "/v1/speeches?q=AI&limit=1e2",
+      `/v1/speeches/${SAMPLE_SPEECH_ID}?contextBefore=1.5`,
+      `/v1/speeches/${SAMPLE_SPEECH_ID}?maxChars=500.5`,
+      "/v1/meetings?q=AI&limit=3.14",
+      `/v1/meetings/${SAMPLE_ISSUE_ID}?offset=1.2`,
+    ];
+    for (const url of badUrls) {
+      const res = await app.request(url);
+      expect(res.status, `url=${url}`).toBe(400);
+    }
+  });
 });

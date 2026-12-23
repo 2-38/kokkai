@@ -34,9 +34,12 @@ export interface AppOptions {
 }
 
 function parseOptionalInt(value: string | undefined): number | undefined {
-  if (value === undefined || value.trim() === "") return undefined;
-  const n = Number(value);
-  return Number.isFinite(n) ? Math.trunc(n) : NaN;
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  if (trimmed === "") return undefined;
+  if (!/^[+-]?\d+$/.test(trimmed)) return NaN;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) ? n : NaN;
 }
 
 function wantsMarkdown(acceptHeader: string | undefined, formatQuery: string | undefined, suffix?: "md" | "json"): boolean {
